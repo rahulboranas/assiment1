@@ -3,271 +3,294 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Deadlock Animation & Info</title>
+<title>Animated Poster: CPU Scheduling</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
 <style>
-/* ===== CSS VARIABLES (FIX) ===== */
 :root{
-  --blue:#00f2ff;
+  --bg:#0f172a;
+  --card:#1e293b;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --blue:#3b82f6;
   --purple:#8b5cf6;
-  --pink:#ff0055;
+  --green:#10b981;
+  --orange:#f97316;
 }
 
-/* ===== BASE ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+
 body{
-  background:#111;
-  color:#eee;
-  font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
-  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Segoe UI,Roboto,Arial,sans-serif;
   display:flex;
-  flex-direction:column;
-  align-items:center;
+  justify-content:center;
   min-height:100vh;
+  padding:20px;
 }
 
-/* ===== HEADINGS ===== */
+.poster-frame{
+  width:100%;
+  max-width:900px;
+  background:linear-gradient(145deg,#162032,#0f172a);
+  border-radius:20px;
+  padding:40px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 25px 50px rgba(0,0,0,.7);
+}
+
+.bg-grid{
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:40px 40px;
+  z-index:0;
+}
+
+header{
+  text-align:center;
+  position:relative;
+  z-index:1;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  padding-bottom:20px;
+}
+
 h1{
   font-size:3rem;
   background:linear-gradient(90deg,var(--blue),var(--purple));
   -webkit-background-clip:text;
-  background-clip:text;
   -webkit-text-fill-color:transparent;
   animation:glow 3s infinite alternate;
-  text-align:center;
 }
 
-@keyframes glow{
-  from{ text-shadow:0 0 10px rgba(0,242,255,.4); }
-  to{ text-shadow:0 0 20px rgba(139,92,246,.9); }
+.subtitle{
+  color:var(--muted);
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  align-items:center;
 }
 
-h2{
-  border-bottom:2px solid #333;
-  padding-bottom:10px;
-  color:var(--pink);
-}
-
-/* ===== CONTAINERS ===== */
-.visual-container{
-  width:100%;
-  max-width:600px;
-  background:#000;
-  box-shadow:0 0 50px rgba(0,255,255,.1);
-  margin-bottom:2rem;
-  border-radius:8px;
-  overflow:hidden;
-}
-
-canvas{
-  display:block;
-  width:100%;
-}
-
-.rag-header{
-  text-align:center;
-  padding:10px;
-  background:#0a0a0a;
-  color:#888;
-  font-size:.8rem;
-  text-transform:uppercase;
-  letter-spacing:1px;
-  border-bottom:1px solid #222;
-}
-
-/* ===== BANKER ===== */
-#banker-section{
-  max-width:800px;
-  width:100%;
-  background:#0f0f1a;
-  border:1px solid #333;
-  border-radius:8px;
-  padding:1.5rem;
-  margin-bottom:2rem;
-}
-
-.banker-table{
-  width:100%;
-  border-collapse:collapse;
-  font-family:monospace;
-}
-
-.banker-table th,
-.banker-table td{
-  border:1px solid #444;
-  padding:8px;
-  text-align:center;
-}
-
-.banker-table th{
-  background:#222;
+.chip-icon{
   color:var(--blue);
+  animation:spin 10s linear infinite;
 }
 
-.controls{
+.poster-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-top:25px;
+  position:relative;
+  z-index:1;
+}
+
+.info-card{
+  background:rgba(30,41,59,.7);
+  border-radius:15px;
+  padding:20px;
+  transition:.3s;
+}
+
+.info-card:hover{transform:translateY(-5px)}
+
+.card-title{
+  color:var(--blue);
+  font-weight:bold;
+  margin-bottom:10px;
   display:flex;
   gap:10px;
-  flex-wrap:wrap;
-  margin:10px 0;
+  align-items:center;
 }
 
-input,select{
-  background:#222;
-  border:1px solid #555;
+.card-content{
+  font-size:.9rem;
+  color:var(--muted);
+}
+
+.card-what,.card-why,.card-flow{grid-column:span 2}
+
+.queue-anim-container{
+  margin-top:15px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+}
+
+.process-box{
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--muted);
+  border-radius:6px;
+}
+
+.process-box.active{
+  background:var(--orange);
   color:#fff;
-  padding:5px;
+  transform:scale(1.2);
+  box-shadow:0 0 15px var(--orange);
 }
 
-button{
-  background:#333;
-  color:#fff;
-  border:1px solid #555;
-  padding:6px 12px;
-  cursor:pointer;
+.criteria-item{
+  display:flex;
+  align-items:center;
+  margin-bottom:6px;
 }
-button:hover{ background:#555; }
 
-.log{
-  padding:10px;
-  background:#000;
-  border:1px solid #333;
+.criteria-icon{
+  color:var(--green);
+  margin-right:8px;
+}
+
+.timeline-viz{
+  height:8px;
+  background:rgba(255,255,255,.1);
   border-radius:4px;
-}
-.safe{ color:#00ff88; }
-.unsafe{ color:#ff0055; }
-
-/* ===== INFO ===== */
-#info-section{
-  max-width:800px;
-  padding:0 20px;
-  margin-bottom:3rem;
+  overflow:hidden;
+  margin-top:6px;
 }
 
-.highlight{ color:#fff; font-weight:bold; }
+.bar-pre{height:100%;background:var(--purple);animation:pre 4s infinite}
+.bar-non{height:100%;background:var(--blue);animation:non 4s infinite}
 
-ul{ list-style:none; padding:0; }
-li{
-  background:#222;
-  margin-bottom:10px;
-  padding:15px;
-  border-left:4px solid var(--blue);
-  border-radius:4px;
+@keyframes pre{
+  0%{width:0}
+  50%{width:50%}
+  100%{width:100%}
+}
+@keyframes non{
+  0%{width:0}
+  100%{width:100%}
+}
+
+.flow-wrapper{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.flow-step{
+  padding:8px 16px;
+  border:1px solid var(--blue);
+  margin-bottom:12px;
+  border-radius:6px;
+  font-size:.8rem;
+}
+
+.poster-footer{
+  margin-top:25px;
+  padding-top:15px;
+  border-top:1px solid rgba(255,255,255,.1);
+  display:flex;
+  justify-content:space-between;
+  font-size:.8rem;
+  color:var(--muted);
+}
+
+@keyframes spin{100%{transform:rotate(360deg)}}
+@keyframes glow{
+  from{text-shadow:0 0 10px rgba(59,130,246,.3)}
+  to{text-shadow:0 0 20px rgba(139,92,246,.8)}
+}
+
+@media(max-width:768px){
+  .poster-grid{grid-template-columns:1fr}
+  h1{font-size:2rem}
 }
 </style>
 </head>
 
 <body>
 
-<!-- ===== MAIN DEADLOCK ANIMATION ===== -->
-<div class="visual-container">
-  <canvas id="deadlockCanvas" height="400"></canvas>
-</div>
+<div class="poster-frame">
+  <div class="bg-grid"></div>
 
-<!-- ===== RAG ===== -->
-<div class="visual-container">
-  <div class="rag-header">Animated Resource Allocation Graph</div>
-  <canvas id="ragCanvas" height="250"></canvas>
-</div>
+  <header>
+    <div class="subtitle">
+      <i class="fas fa-microchip chip-icon"></i> Operating Systems
+    </div>
+    <h1>CPU Scheduling</h1>
+    <p style="color:var(--green)">The Art of Process Management</p>
+  </header>
 
-<!-- ===== BANKER ===== -->
-<div id="banker-section">
-<h2>Banker's Algorithm Simulator</h2>
+  <div class="poster-grid">
 
-<table class="banker-table">
-<thead>
-<tr>
-<th>Process</th>
-<th>Max</th>
-<th>Alloc</th>
-<th>Need</th>
-<th>Available</th>
-</tr>
-</thead>
-<tbody id="banker-body"></tbody>
-</table>
+    <div class="info-card card-what">
+      <div class="card-title"><i class="fas fa-question-circle"></i> What is it?</div>
+      <div class="card-content">
+        CPU Scheduling decides which process gets the CPU when multiple processes are ready.
+      </div>
+    </div>
 
-<div class="controls">
-<select id="req-pid">
-<option value="0">P0</option>
-<option value="1">P1</option>
-<option value="2">P2</option>
-</select>
-<input id="req-a" type="number" placeholder="A">
-<input id="req-b" type="number" placeholder="B">
-<input id="req-c" type="number" placeholder="C">
-<button onclick="handleRequest()">Request</button>
-<button onclick="resetBanker()">Reset</button>
-</div>
+    <div class="info-card card-why">
+      <div class="card-title"><i class="fas fa-cogs"></i> Why Required?</div>
+      <div class="card-content">
+        Maximizes CPU utilization.
+        <div class="queue-anim-container">
+          <div class="process-box">P1</div> →
+          <div class="process-box active">P2</div> →
+          <div class="process-box">P3</div>
+        </div>
+      </div>
+    </div>
 
-<div class="log safe" id="banker-log">System SAFE</div>
-</div>
+    <div class="info-card">
+      <div class="card-title"><i class="fas fa-check-double"></i> Criteria</div>
+      <div class="card-content">
+        <div class="criteria-item"><i class="fas fa-bolt criteria-icon"></i> CPU Utilization</div>
+        <div class="criteria-item"><i class="fas fa-hourglass criteria-icon"></i> Waiting Time</div>
+        <div class="criteria-item"><i class="fas fa-reply criteria-icon"></i> Response Time</div>
+      </div>
+    </div>
 
-<!-- ===== INFO ===== -->
-<div id="info-section">
-<h1>What is Deadlock?</h1>
-<p>
-<span class="highlight">Deadlock</span> is a situation where processes wait forever for resources held by each other.
-</p>
+    <div class="info-card">
+      <div class="card-title"><i class="fas fa-random"></i> Types</div>
+      <div class="card-content">
+        Preemptive
+        <div class="timeline-viz"><div class="bar-pre"></div></div>
+        <br>
+        Non-Preemptive
+        <div class="timeline-viz"><div class="bar-non"></div></div>
+      </div>
+    </div>
 
-<h2>Four Conditions</h2>
-<ul>
-<li><strong>Mutual Exclusion</strong> – Resource shared nahi ho sakta</li>
-<li><strong>Hold and Wait</strong> – Resource pakad ke dusra wait</li>
-<li><strong>No Preemption</strong> – Zabardasti resource nahi le sakte</li>
-<li><strong>Circular Wait</strong> – Cycle ban jata hai</li>
-</ul>
+    <div class="info-card card-flow">
+      <div class="card-title" style="justify-content:center">
+        <i class="fas fa-project-diagram"></i> Process Flow
+      </div>
+      <div class="flow-wrapper">
+        <div class="flow-step">NEW</div>
+        <div class="flow-step">READY</div>
+        <div class="flow-step">RUNNING</div>
+        <div class="flow-step">WAITING</div>
+        <div class="flow-step">TERMINATED</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="poster-footer">
+    <span>OS Concepts Visualization</span>
+    <span>CPU Scheduling</span>
+  </div>
 </div>
 
 <script>
-/* ===== BANKER LOGIC ===== */
-const initial={
-available:[3,3,2],
-max:[[7,5,3],[3,2,2],[9,0,2]],
-alloc:[[0,1,0],[2,0,0],[3,0,2]]
-};
-let bank=JSON.parse(JSON.stringify(initial));
-
-function update(){
-const body=document.getElementById("banker-body");
-body.innerHTML="";
-const need=bank.max.map((r,i)=>r.map((v,j)=>v-bank.alloc[i][j]));
-bank.max.forEach((_,i)=>{
-body.innerHTML+=`
-<tr>
-<td>P${i}</td>
-<td>[${bank.max[i]}]</td>
-<td>[${bank.alloc[i]}]</td>
-<td>[${need[i]}]</td>
-<td>${i===0?"["+bank.available+"]":""}</td>
-</tr>`;
-});
-}
-
-function handleRequest(){
-const p=+req-pid.value;
-const r=[+req-a.value||0,+req-b.value||0,+req-c.value||0];
-const need=bank.max[p].map((v,i)=>v-bank.alloc[p][i]);
-for(let i=0;i<3;i++){
-if(r[i]>need[i]||r[i]>bank.available[i]){
-log("UNSAFE REQUEST","unsafe");return;
-}}
-for(let i=0;i<3;i++){
-bank.available[i]-=r[i];
-bank.alloc[p][i]+=r[i];
-}
-update();log("RESOURCES GRANTED","safe");
-}
-
-function log(msg,type){
-const l=document.getElementById("banker-log");
-l.className="log "+type;
-l.innerText=msg;
-}
-
-function resetBanker(){
-bank=JSON.parse(JSON.stringify(initial));
-update();log("RESET","safe");
-}
-update();
+const boxes=document.querySelectorAll('.process-box');
+let i=1;
+setInterval(()=>{
+  boxes.forEach(b=>b.classList.remove('active'));
+  boxes[i].classList.add('active');
+  i=(i+1)%boxes.length;
+},2000);
 </script>
 
 </body>
